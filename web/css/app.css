@@ -1,0 +1,1195 @@
+/* ==========================================================================
+   设备端产品服务控制台 — 简洁工程风
+   设计约束：灰白配色、1px 边框、紧凑布局、无渐变/炫光/装饰性圆角。
+   ========================================================================== */
+
+/* 设计令牌：颜色/字体/圆角/顶栏高度统一在这里改，
+   组件只引用变量，避免散落硬编码导致主题不一致。 */
+:root {
+  --bg: #eef0f2;
+  --panel: #ffffff;
+  --panel-sub: #fafbfc;
+  --panel-head: #f4f5f7;
+  --border: #d5d9de;
+  --border-strong: #b6bcc4;
+  --text: #1f262e;
+  --text-soft: #4b5563;
+  --muted: #7b8490;
+  --accent: #1f5fbf;
+  --accent-soft: #e8effa;
+  --ok: #1a7f45;
+  --ok-soft: #e7f4ec;
+  --warn: #9a6412;
+  --warn-soft: #fbf1df;
+  --danger: #b42318;
+  --danger-soft: #fbeae8;
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", "Courier New", monospace;
+  --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --radius: 3px;
+  --topbar-h: 46px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 13px;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+
+
+/* --------------------------------------------------------------------------
+   App Shell
+   -------------------------------------------------------------------------- */
+
+/* 应用外壳固定为视口高度：顶栏 + 路由容器两行，
+   内部各视图自行滚动，避免整页滚动导致顶栏/侧栏跟随移动。 */
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  height: var(--topbar-h);
+  flex: 0 0 var(--topbar-h);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  min-width: 236px;
+  border-right: 1px solid var(--border);
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #2f3a46;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #2f3a46;
+  letter-spacing: -0.5px;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.brand-version {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0 4px;
+  line-height: 15px;
+}
+
+/* 顶部模块导航：按钮由 JS 动态生成，这里只管布局与 active 高亮。 */
+.module-nav {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  padding-left: 4px;
+}
+
+.nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  background: var(--panel-head);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-soft);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-left: 1px solid var(--border);
+}
+
+
+
+
+
+
+
+.view-root {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   按钮 / 徽标 / 表单
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:hover {
+  background: #f2f4f6;
+}
+
+.btn:active {
+  background: #e8ebee;
+}
+
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1a53a8;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.btn-sm {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-row > .btn {
+  flex: 1;
+}
+
+
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 17px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--panel-sub);
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.badge-ok {
+  border-color: #a9cfb7;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge-warn {
+  border-color: #e0c48e;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge-err {
+  border-color: #dfb0aa;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-info {
+  border-color: #b3c8e6;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+
+.dot.ok {
+  background: var(--ok);
+}
+
+.dot.warn {
+  background: var(--warn);
+}
+
+.dot.err {
+  background: var(--danger);
+}
+
+.dot.info {
+  background: var(--accent);
+}
+
+.dot.live {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(26, 127, 69, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   画面模块
+   -------------------------------------------------------------------------- */
+
+.screen-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 两栏主布局：左侧画面 / 右侧截屏录屏。 */
+.screen-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 322px;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-head);
+}
+
+.panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel-body {
+  padding: 9px;
+}
+
+/* 视频区 */
+/* 画面模块：工具栏 + 状态条 + 视口 + 底部信息，纵向 flex 占满中列。 */
+.video-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0f1114;
+}
+
+.video-toolbar {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.video-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.video-title .name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.video-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zoom-value {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-soft);
+  min-width: 42px;
+  text-align: right;
+}
+
+
+
+
+
+
+
+/* 视口：黑底 + 居中，img/video 通过 object-fit 完整显示；
+   缩放只改子元素 transform，不改变视口尺寸，因此不会触发布局抖动。 */
+.video-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f1114;
+}
+
+.video-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  background: #0f1114;
+}
+
+
+
+
+
+
+
+/* OSD 调试叠加：仅开发人员显示，固定左上角半透明黑底等宽字体。 */
+
+
+
+
+
+
+/* 遮罩层：覆盖在画面上方显示“未选源/连接中/失败”等状态；
+   半透明底 + 居中卡片，保证文字在任意画面上都可读。 */
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 15, 0.55);
+  color: #d7dbe0;
+  font-size: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.video-overlay .box {
+  background: #171a1f;
+  border: 1px solid #3a4048;
+  padding: 16px 20px;
+  max-width: 420px;
+}
+
+.video-overlay .title {
+  font-size: 13px;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.video-overlay .detail {
+  color: #9aa3ad;
+  font-family: var(--mono);
+  font-size: 11px;
+  word-break: break-all;
+  margin-bottom: 10px;
+}
+
+.video-footer {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #15181c;
+  border-top: 1px solid #262b31;
+  color: #858d97;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   保存与录制（Capture Center）
+   -------------------------------------------------------------------------- */
+
+.ui-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ui-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.capture-panel .capture-head {
+  padding: 7px 10px;
+  background: #f7f8fa;
+}
+
+.capture-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.capture-title .ui-icon {
+  width: 15px;
+  height: 15px;
+  color: #4b5563;
+}
+
+.capture-head .badge {
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 6px;
+}
+
+.capture-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+}
+
+.capture-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.capture-section + .capture-section {
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+}
+
+.capture-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 16px;
+  gap: 8px;
+}
+
+.capture-section-title {
+  color: #6b7280;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.capture-section-meta {
+  color: #a3aab3;
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+
+
+/* 存储占用：标题行 + 可选配额进度条 + 磁盘/文件数说明。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 最近保存：最多三行，文件名省略号截断，操作按钮固定在右侧。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 保存位置选择器：文件夹图标 + 别名下拉 + “⋯”目录浏览按钮。
+   自定义目录生效时通过 :has 给整个选择器降权样式，提示已锁定。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 自定义目录输入框：与已有的只读路径文本保持同样的等宽小字号。 */
+
+
+
+
+
+
+
+
+/* 抓拍 / 录制两个主按钮等宽并排；录制中由 .is-recording 切换为危险色。 */
+.capture-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.capture-btn {
+  height: 32px;
+  gap: 5px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.capture-btn .ui-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.record-toggle {
+  border-color: #d9a7a1;
+  color: var(--danger);
+  background: #fff;
+}
+
+.record-toggle:hover {
+  background: #fdf3f2;
+  border-color: #c98d86;
+}
+
+.record-toggle.is-recording {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.record-toggle.is-recording:hover {
+  background: #951c13;
+  border-color: #951c13;
+}
+
+
+
+
+
+
+
+/* 录制状态卡：空闲与录制中共用同一外框，
+   通过 .is-recording / .is-finalizing 切换边框与底色语义。 */
+.capture-status {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fafbfc;
+  padding: 7px 9px;
+  min-height: 52px;
+}
+
+.capture-status.is-recording {
+  border-color: #e2b4ae;
+  background: #fdf7f6;
+}
+
+.capture-status-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #4b5563;
+}
+
+.capture-status-title {
+  font-weight: 600;
+  color: #374151;
+}
+
+
+
+.capture-status-desc {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex: 0 0 auto;
+}
+
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d0453a;
+  flex: 0 0 auto;
+  animation: rec-pulse 1.7s ease-in-out infinite;
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(208, 69, 58, 0.35);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(208, 69, 58, 0);
+    opacity: 0.65;
+  }
+}
+
+
+
+.rec-timer {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  line-height: 1.25;
+  color: #b42318;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  color: #6b7280;
+  font-size: 9.5px;
+}
+
+
+
+
+
+
+
+@keyframes rec-continuous {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(330%);
+  }
+}
+
+.rec-id {
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #9aa1aa;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+
+
+
+
+
+
+/* --------------------------------------------------------------------------
+   模态 / Toast / 加载
+   -------------------------------------------------------------------------- */
+
+/* 模态遮罩：铺满视口并居中对话框；点击遮罩空白处可关闭。 */
+.toast-wrap {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.toast {
+  min-width: 240px;
+  max-width: 420px;
+  padding: 8px 11px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  font-size: 12px;
+  color: var(--text);
+  animation: toast-in 0.14s ease-out;
+}
+
+.toast.ok {
+  border-left-color: var(--ok);
+}
+
+.toast.err {
+  border-left-color: var(--danger);
+}
+
+.toast.warn {
+  border-left-color: var(--warn);
+}
+
+.toast .toast-title {
+  font-weight: 600;
+  margin-bottom: 1px;
+}
+
+.toast .toast-msg {
+  color: var(--text-soft);
+  word-break: break-word;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd2da;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c3c9d0;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a6adb6;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* --------------------------------------------------------------------------
+   响应式
+   -------------------------------------------------------------------------- */
+
+/* 断点策略：1240/1020 逐级收窄三栏；860 以下改为单栏堆叠；
+   480 以下登录页全屏化。移动端只保证可操作，不追求完整桌面布局。 */
+@media (max-width: 1240px) {.screen-grid {
+    grid-template-columns: minmax(0, 1fr) 292px;
+  }
+.brand {
+    min-width: 200px;
+  }
+.brand-name {
+    font-size: 12px;
+  }
+.nav-btn {
+    padding: 0 12px;
+  }}
+
+@media (max-width: 1020px) {.screen-grid {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }}
+
+@media (max-width: 860px) {.app-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+.topbar {
+    flex-wrap: wrap;
+    height: auto;
+  }
+.brand {
+    border-right: none;
+  }
+.module-nav {
+    order: 3;
+    flex-basis: 100%;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+  }
+.nav-btn {
+    height: 38px;
+  }
+.view-root {
+    overflow: visible;
+  }
+.screen-view {
+    height: auto;
+  }
+.screen-grid {
+    grid-template-columns: 1fr;
+  }
+.video-stage {
+    min-height: 340px;
+  }}
+
+
+
+/* ==========================================================================
+   2026-11-16 UI 增强：传输状态、连接反馈、录制建议、文件会话、回放器
+   ========================================================================== */
+
+/* 画面底部传输状态条：深色背景，显示传输方式/状态/帧率/分辨率/RTT/重连。 */
+.video-status {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 10px;
+  background: #15181c;
+  border-bottom: 1px solid #262b31;
+  color: #9aa3ad;
+  font-size: 11px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.vs-item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.vs-key {
+  color: #717a85;
+  font-size: 10px;
+}
+
+.vs-value {
+  color: #c8d0d8;
+  font-family: var(--mono);
+}
+
+.vs-value.tone-ok {
+  color: #57c07a;
+}
+
+.vs-value.tone-warn {
+  color: #e0a23c;
+}
+
+.vs-value.tone-err {
+  color: #e05a5a;
+}
+
+.vs-value.tone-info {
+  color: #6aa9e0;
+}
+
+/* 数据源面板增强：RTSP 连接设置小标题与传输协议说明。 */
+
+
+
+
+
+
+
+
+
+
+/* 自定义命令：只保留输入框和发送按钮。 */
+
+
+
+
+/* 连接反馈：上次成功/最近操作耗时/重连次数 + 最近错误（两行截断）。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 录制模式提示：左侧竖线区分“预估模式”（灰）与“录制中实际模式”（红）。 */
+
+
+
+
+.capture-status.is-finalizing {
+  border-color: #e0a23c;
+}
+
+.capture-status.is-finalizing .rec-dot {
+  background: #e0a23c;
+}
+
+/* 录制失败/不完整卡片：警告黄底，标题按 FAILED/INCOMPLETE 切换颜色。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------------- 文件管理：批量与会话 ---------------- */
+
+/* 文件表格复选框列：固定窄列，避免长文件名把选择框挤走。 */
+
+
+
+
+/* 批量操作栏：仅在勾选文件后出现，与表格卡片上边框拼接成一体。 */
+
+
+
+
+
+
+/* 录像会话筛选横幅：展示当前会话的形态/时长/状态，并提供播放与退出入口。 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------------- 录像回放器 ---------------- */
+
+/* 录像回放器：宽弹窗容纳视频 + 时间轴；分片块按比例伸缩，缺段用红色占位。 */

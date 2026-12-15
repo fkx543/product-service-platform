@@ -1,0 +1,79 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 18080,
+    "candidate_ports": [18080, 18088, 28080, 38080, 8899, 9090],
+    "open_browser": true,
+    "max_request_bytes": 12582912
+  },
+  "storage": {
+    "root": "storage",
+    "quota_gb": 8.0,
+    "min_free_gb": 2.0,
+    "warn_percent": 85.0,
+    "default_alias": "default_media",
+    "aliases": {
+      "default_media": {
+        "path": "storage/media",
+        "retention_days": 30
+      }
+    }
+  },
+  "rtsp": {
+    "max_sessions": 4,
+    "connect_timeout_s": 8.0,
+    "read_timeout_s": 8.0,
+    "reconnect_initial_s": 1.0,
+    "reconnect_max_s": 15.0,
+    "preview_fps": 30.0,
+    "jpeg_quality": 90,
+    "snapshot_timeout_s": 3.0,
+    "default_rtsp_url": "rtsp://127.0.0.1:8554/cam",
+    "transport": "tcp",
+    "camera_backend": "auto",
+    "webrtc_codec": "h264",
+    "webrtc_bitrate_kbps": 6000,
+    "webrtc_max_sessions": 4,
+    "webrtc_idle_timeout_s": 30.0
+  },
+  "recorder": {
+    "ffmpeg_path": "ffmpeg",
+    "ffprobe_path": "ffprobe",
+    "segment_seconds": 0,
+    "max_segment_seconds": 600,
+    "container": "mp4",
+    "video_bitrate": "4M",
+    "preset": "veryfast",
+    "stop_timeout_s": 8.0,
+    "min_segment_seconds": 2
+  },
+  "network": {
+    "hostname": "",
+    "discovery": true,
+    "discovery_port": 37020,
+    "webrtc_interface": ""
+  },
+  "device": {
+    "name": "设备端产品服务",
+    "model": "PSP-1",
+    "timezone": "Asia/Shanghai",
+    "default_source": "rtsp:cam"
+  },
+  "logging": {
+    "level": "INFO",
+    "max_bytes": 5242880,
+    "backup_count": 5
+  },
+  "sources": [
+    {
+      "id": "rtsp:cam",
+      "label": "RTSP 拉流",
+      "kind": "rtsp",
+      "url": "rtsp://127.0.0.1:8554/cam",
+      "width": 1280,
+      "height": 720,
+      "fps": 25,
+      "exclusive_group": "local_camera"
+    }
+  ]
+}

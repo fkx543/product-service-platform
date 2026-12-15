@@ -1,0 +1,29 @@
+# 文件用途：systemd 单元：启动设备端产品服务（0.0.0.0:18080）。
+
+[Unit]
+Description=Product Service (device web console)
+# network-online 等待 DHCP 拿到地址后再启动，避免 WebRTC 选中错误网卡；
+# avahi 先启动，保证 mDNS 名称在服务对外提供页面时已可解析。
+After=network-online.target avahi-daemon.service
+Wants=network-online.target avahi-daemon.service
+
+[Service]
+Type=simple
+# 以专用低权限用户运行：nftables 中 WebRTC 的 UDP 高端口只对该 UID 放行。
+User=psp
+Group=psp
+WorkingDirectory=/opt/product_service_platform
+# 监听所有网卡供局域网访问；端口与 avahi 发布、防火墙放行规则保持一致。
+Environment=PSP_HOST=0.0.0.0
+Environment=PSP_PORT=18080
+# --no-browser：设备无桌面环境；--strict-port：端口被占用时直接失败，
+# 避免静默换端口导致 mDNS/防火墙规则指向错误端口。
+ExecStart=/opt/product_service_platform/.venv/bin/python -m product_service --no-browser --strict-port
+# 崩溃自动拉起；3 秒间隔避免端口未释放时疯狂重启。
+Restart=always
+RestartSec=3
+# WebRTC/RTSP/HTTP 并发连接较多，提高文件描述符上限。
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

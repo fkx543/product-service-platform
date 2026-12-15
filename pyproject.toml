@@ -1,0 +1,36 @@
+# 文件用途：Python 项目元数据：依赖、打包和 product-service 命令入口。
+
+[build-system]
+# 使用 setuptools 的 PEP 517 后端；现场部署以 pip install -e . 或直接运行源码为主。
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# 分发包名与导入名不同：导入名固定为 product_service（见下方 packages.find）。
+name = "device-product-service"
+version = "1.0.0"
+description = "设备端 RTSP 视频控制台：摄像头接入、WebRTC 预览、截屏与连续录屏"
+readme = "README.md"
+# 使用 PEP 604 联合类型与内置泛型，3.10 以下无法运行。
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.9,<4",   # HTTP/WebSocket 服务端与中间件
+    "pydantic>=2.6,<3",  # 请求模型校验与配置解析
+    "numpy>=1.26",       # 测试摄像头/帧处理
+    "opencv-python>=4.8",# RTSP 解码与图像编码
+    "pillow>=10.0",      # 快照格式转换
+    "aiortc>=1.9",       # WebRTC 预览与信令
+    "ifaddr>=0.2",       # 网卡枚举（发现/WebRTC 地址选择）
+]
+
+[project.optional-dependencies]
+# 测试依赖不进入运行时镜像，避免设备端多装包。
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+# 安装后生成 product-service 命令，等价于 python -m product_service。
+product-service = "product_service.__main__:main"
+
+[tool.setuptools.packages.find]
+# 只打包服务端包，tools/tests/web 作为仓库内辅助内容不进入 wheel。
+include = ["product_service*"]

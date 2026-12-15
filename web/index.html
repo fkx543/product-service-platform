@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- 文件用途：本机 RTSP 视频控制台：实时画面、截屏和录屏。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <!-- 静态资源版本：打包时替换为构建号，main.js 与 /api/health 对比后触发前端热更新；dev 表示开发模式不检查 -->
+  <meta name="psp-asset-version" content="dev" />
+  <title>RTSP 视频控制台</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- 应用外壳：无登录页，打开即加载实时画面 -->
+  <div id="app-shell" class="app-shell">
+    <!-- 顶栏：品牌/版本、固定“画面”入口、WebSocket 状态 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">PS</div>
+        <span class="brand-name">RTSP 视频控制台</span>
+        <span class="brand-version mono" id="app-version">v1.0.0</span>
+      </div>
+      <!-- 当前只保留一个业务页面，入口固定显示“画面” -->
+      <nav id="module-nav" class="module-nav" aria-label="顶部模块切换">
+        <button class="nav-btn active" type="button" data-module="screen">画面</button>
+      </nav>
+      <div class="topbar-right">
+        <!-- 实时通道徽标：主文本连接中/重连中/实时/离线，颜色类由 updateWsBadge 切换 -->
+        <span id="ws-badge" class="badge badge-warn" title="WebSocket 实时通道状态">
+          <span class="dot warn"></span><span id="ws-text">连接中</span>
+        </span>
+      </div>
+    </header>
+    <!-- 视图容器：画面、截屏、录屏全部在同一个视图中 -->
+    <main id="view-root" class="view-root"></main>
+  </div>
+
+  <!-- 全局提示容器：由 core/ui.js 动态插入内容 -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- 无脚本降级提示：前端完全依赖 ES Module 运行 -->
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif;">本控制台需要启用 JavaScript。</div>
+  </noscript>
+  <!-- ES Module 入口：浏览器需支持 type=module；所有依赖由 main.js 静态 import -->
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

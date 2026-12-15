@@ -1,0 +1,17 @@
+# 文件用途：systemd oneshot：开机应用 psp nftables 防火墙规则。
+
+[Unit]
+Description=Product Service nftables firewall
+# 在 network.target 之前装载规则，确保网卡up后任何入站流量都先经过默认拒绝策略。
+After=network-pre.target
+Before=network.target
+
+[Service]
+Type=oneshot
+# 直接加载渲染后的规则文件（@IFACE@ 等占位符已由 setup-ubuntu.sh 替换）。
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/psp.nft
+# 规则是内核状态而非常驻进程：标记 active 防止 systemd 反复重跑。
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

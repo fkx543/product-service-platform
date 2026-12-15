@@ -1,0 +1,53 @@
+# /etc/nftables.d/psp.nft
+# 设备接入不同 DHCP 网络时，按 RFC1918 + 链路本地放行，不写死单个子网。
+# @IFACE@ / @UID@ 由 setup-ubuntu.sh 替换。
+# 设计原则：默认拒绝，只开放观看端真正需要的入口；所有规则都限定在业务网卡上，
+# 防止调试用的 USB/虚拟网卡绕过策略。
+table inet psp {
+  chain input {
+    type filter hook input priority 0; policy drop;
+
+    # 已建立的连接与关联流直接放行：避免响应包被默认策略丢弃。
+    ct state established,related accept
+    # 回环流量（本机预览、MediaMTX 拉流、健康检查）不经物理网卡。
+    iif lo accept
+
+    # DHCP client / mDNS / LLMNR / NTP
+    # DHCP 必须放行，否则设备换网后拿不到地址；mDNS/LLMNR 供 Windows 解析设备名；
+    # NTP 保证录像时间戳准确。这些都是 UDP，故按端口放行。
+    iifname "@IFACE@" udp dport { 68, 123, 5353, 5355 } accept
+
+    # 维护 SSH（如不需要可删除）
+    # 仅允许内网/链路本地来源，避免设备直接暴露在公网时被暴力破解。
+    iifname "@IFACE@" ip saddr {
+      10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+    } tcp dport 22 accept
+
+    # Web / API / WebSocket
+    # 唯一对观看端开放的 TCP 入口；端口需与 avahi 发布、systemd 单元一致。
+    iifname "@IFACE@" ip saddr {
+      10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+    } tcp dport 18080 accept
+
+    # 摄像头 push 模式（可选）：仅在确实需要时取消注释，并把来源改成摄像头 IP。
+    # MediaMTX 端仍会校验发布用户名/密码和 allow_ips。
+    # iifname "@IFACE@" ip saddr 192.168.20.50/32 tcp dport 8554 accept
+
+    # WebRTC UDP：只允许 psp 用户，端口由 aioice 动态分配
+    # 无法预先固定端口，因此按 UID + 高端口段放行；其他进程无法借用该通道。
+    iifname "@IFACE@" ip saddr {
+      10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+    } meta skuid "@UID@" udp dport 1024-65535 accept
+
+    # UDP 设备发现：允许观看端 discover 请求
+    # 端口由 DISCOVERY_PORT 注入，观看端 find_device.py/local_receiver.py 依赖它发现设备。
+    iifname "@IFACE@" ip saddr {
+      10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16
+    } udp dport @DISCOVERY_PORT@ accept
+
+    # ICMP（ping）与 IPv6 链路本地 Web
+    # 允许 ping 便于现场排障；IPv6 只开放链路本地/ULA 的 Web 入口。
+    iifname "@IFACE@" icmp type echo-request accept
+    iifname "@IFACE@" ip6 saddr { fe80::/10, fc00::/7 } tcp dport 18080 accept
+  }
+}

@@ -1,0 +1,23 @@
+# 文件用途：systemd 单元：启动 MediaMTX（监听地址由 mediamtx.yml 决定）。
+
+[Unit]
+Description=MediaMTX RTSP server
+# 等网络就绪：push 模式需要接收摄像头推流，pull 模式也需要访问摄像头。
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 与产品服务同用户，便于推流工具与 RTSP 客户端共享本地回环连接。
+User=psp
+Group=psp
+WorkingDirectory=/opt/mediamtx
+ExecStart=/opt/mediamtx/mediamtx
+# 推流异常或客户端断开导致进程退出时自动恢复。
+Restart=always
+RestartSec=3
+# 多个 RTSP 会话（预览/录制/推流）同时存在，需较高 fd 上限。
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

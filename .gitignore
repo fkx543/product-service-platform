@@ -1,0 +1,20 @@
+# 文件用途：Git 忽略规则，排除运行时媒体、日志、虚拟环境和测试产物。
+# Python 字节码与缓存：不同机器/版本生成物不应入库。
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# 运行时产物
+# storage/ 含真实录像、快照和数据库，绝不能提交。
+storage/
+config/users.json
+config/camera_feed.json
+*.log
+*.tmp
+
+# 测试 / 工具产物
+# 测试截图与下载的 MediaMTX 二进制体积大且可由脚本重新生成。
+tests/_artifacts/
+tools/_downloads/

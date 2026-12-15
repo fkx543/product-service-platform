@@ -1,0 +1,17 @@
+<?xml version="1.0" standalone='no'?>
+<!-- 文件用途：Avahi/mDNS 服务描述，发布 _http._tcp 与产品服务端口。 -->
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <!-- %h 由 Avahi 替换为当前主机名，避免多台设备同名；观看端可据此生成 http://<hostname>.local:18080。 -->
+  <name replace-wildcards="yes">Product Service on %h</name>
+  <service>
+    <!-- 以标准 HTTP 服务类型发布，Windows/avahi-browse 可直接发现，无需自定义浏览器支持。 -->
+    <type>_http._tcp</type>
+    <!-- 端口必须与 product-service.service 的 PSP_PORT、防火墙放行端口保持一致。 -->
+    <port>18080</port>
+    <!-- 根路径即 Web 控制台；观看端拼出 base URL 时直接使用该 path。 -->
+    <txt-record>path=/</txt-record>
+    <!-- 角色标记，便于发现端区分“产品服务”与其他同网段 HTTP 设备。 -->
+    <txt-record>role=product-service</txt-record>
+  </service>
+</service-group>

@@ -1,0 +1,13 @@
+# 运行时依赖（Python 3.10+）
+# 版本上限用于避免 aiohttp/pydantic 大版本升级带来的破坏性变更。
+aiohttp>=3.9,<4
+pydantic>=2.6,<3
+numpy>=1.26
+opencv-python>=4.8          # 摄像头 / RTSP 帧解码；缺失时服务仍可启动，但实时画面不可用
+pillow>=10.0                # BMP / PNG / JPEG 服务端编码
+aiortc>=1.9                 # WebRTC 预览（未安装时自动回退 MJPEG）
+ifaddr>=0.2                 # 网卡枚举（UDP 发现 / WebRTC 地址选择）
+
+# 测试依赖
+# 仅本地/CI 需要；设备端可只安装上面的运行时依赖。
+pytest>=8.0

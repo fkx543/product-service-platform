@@ -1,0 +1,9 @@
+{
+  "name": "product-service-console",
+  "private": true,
+  "type": "module",
+  "description": "原生 ES Module 前端，无需构建步骤，由后端直接托管。",
+  "scripts": {
+    "check": "node ../tools/check_js.mjs"
+  }
+}

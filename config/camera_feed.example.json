@@ -1,0 +1,17 @@
+{
+  "mode": "push",
+  "push": {
+    "username": "camera",
+    "password": "change-me",
+    "allow_ips": [
+      "192.168.20.50"
+    ],
+    "allow_anonymous": false
+  },
+  "pull": {
+    "url": "rtsp://192.168.20.50:554/stream1",
+    "username": "",
+    "password": "",
+    "transport": "tcp"
+  }
+}

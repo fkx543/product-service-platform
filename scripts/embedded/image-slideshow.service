@@ -1,0 +1,32 @@
+# 文件用途：systemd 单元：循环播放图片并推送到 MediaMTX /cam。
+
+[Unit]
+Description=Image slideshow RTSP pusher
+# 必须先有 RTSP 服务端：推流目标固定为本机 MediaMTX 的 /cam 路径。
+After=mediamtx.service
+Requires=mediamtx.service
+
+[Service]
+Type=simple
+# 以 psp 用户运行，与 MediaMTX/产品服务一致，便于访问 /var/lib/psp 下的图片。
+User=psp
+Group=psp
+WorkingDirectory=/opt/product_service_platform
+# 由 systemd 创建 /var/lib/psp 并保证属主正确，避免手写权限。
+StateDirectory=psp
+# 图片目录可能尚未创建：启动前先建目录，空目录时脚本会自行退出并等待重启。
+ExecStartPre=/usr/bin/mkdir -p /var/lib/psp/slides
+# 推流参数与前端展示约定一致：1280x720@25fps、4M 码率、每图 5 秒。
+ExecStart=/opt/product_service_platform/.venv/bin/python \
+  tools/image_slideshow_pusher.py \
+  --images /var/lib/psp/slides \
+  --rtsp-url rtsp://127.0.0.1:8554/cam \
+  --width 1280 --height 720 --fps 25 \
+  --duration 5 --bitrate 4M
+# 图片目录变化或 RTSP 短暂断开时由脚本内部重启；进程级崩溃交给 systemd 兜底。
+Restart=always
+RestartSec=10
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

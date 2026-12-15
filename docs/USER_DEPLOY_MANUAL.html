@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>使用与部署手册（LubanCat RK3588）</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body {
+max-width: 1040px;
+margin: 40px auto;
+padding: 0 24px 60px;
+color: #1f2937;
+background: #ffffff;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+line-height: 1.75;
+}
+h1, h2, h3, h4 {
+color: #111827;
+margin-top: 1.8em;
+}
+h1 { border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; }
+h2 { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+code {
+font-family: Consolas, "Cascadia Code", monospace;
+background: #f3f4f6;
+padding: 2px 5px;
+border-radius: 4px;
+font-size: 0.92em;
+}
+pre {
+background: #0f172a;
+color: #e5e7eb;
+padding: 16px;
+border-radius: 8px;
+overflow-x: auto;
+}
+pre code { background: transparent; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #f3f4f6; }
+blockquote {
+border-left: 4px solid #3b82f6;
+margin: 16px 0;
+padding: 4px 16px;
+color: #4b5563;
+background: #eff6ff;
+}
+a { color: #1d4ed8; }
+hr { border: none; border-top: 1px solid #e5e7eb; margin: 32px 0; }
+li { margin: 4px 0; }
+ul.task-list { list-style: none; padding-left: 1.2em; }
+ul.task-list li input[type="checkbox"] { margin-right: 6px; }
+</style>
+</head>
+<body>
+<h1 id="使用与部署手册">使用与部署手册</h1>
+<p>适用设备：LubanCat RK3588 / Debian 11<br />
+适用版本：最小 RTSP 视频控制台（2026-11-24）</p>
+<p>本手册面向现场部署和使用人员。系统安装细节、Python 3.11
+安装和更多底层排障见 <a href="DEPLOY_LUBANCAT_DEBIAN11.md"><code>DEPLOY_LUBANCAT_DEBIAN11.md</code></a>。</p>
+<hr />
+<h2 id="1-系统功能">1. 系统功能</h2>
+<p>系统在板子上接收一路 RTSP 视频，并在浏览器中提供：</p>
+<ul>
+<li>WebRTC 实时画面；</li>
+<li>截屏 JPG；</li>
+<li>连续录制单个 MP4；</li>
+<li>截屏/录像完成后浏览器自动下载；</li>
+<li>设备本地保留媒体副本。</li>
+</ul>
+<p>摄像头可以通过两种方式接入：</p>
+<pre class="text"><code>push：摄像头主动推流到板子 MediaMTX
+pull：MediaMTX 主动拉取摄像头 RTSP</code></pre>
+<p>两种方式最终都发布到：</p>
+<pre class="text"><code>rtsp://127.0.0.1:8554/cam</code></pre>
+<p>页面没有登录、角色权限和 RTSP 地址编辑入口，只适合可信局域网。</p>
+<hr />
+<h2 id="2-默认参数">2. 默认参数</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>板子地址</td>
+<td><code>192.168.20.105</code></td>
+</tr>
+<tr>
+<td>Web 页面</td>
+<td><code>http://192.168.20.105:18080</code></td>
+</tr>
+<tr>
+<td>项目目录</td>
+<td><code>/opt/product_service_platform</code></td>
+</tr>
+<tr>
+<td>服务用户</td>
+<td><code>psp</code></td>
+</tr>
+<tr>
+<td>MediaMTX</td>
+<td><code>127.0.0.1:8554</code></td>
+</tr>
+<tr>
+<td>默认 RTSP</td>
+<td><code>rtsp://127.0.0.1:8554/cam</code></td>
+</tr>
+<tr>
+<td>媒体目录</td>
+<td><code>/opt/product_service_platform/storage/media</code></td>
+</tr>
+<tr>
+<td>主配置</td>
+<td><code>config/app_config.json</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>不要执行
+<code>sudo apt full-upgrade -y</code>。</strong><br />
+LubanCat 使用厂商 BSP，升级内核或 vendor
+组件可能导致无法启动或摄像头异常。</p>
+</blockquote>
+<hr />
+<h2 id="3-部署前准备">3. 部署前准备</h2>
+<p>需要确认：</p>
+<ul>
+<li>板子已安装 Debian 11，并能通过 <code>wlan0</code> 访问局域网；</li>
+<li>能使用 SSH 登录板子；</li>
+<li>摄像头 IP、RTSP 地址和账号密码；</li>
+<li>摄像头支持 RTSP 推流或拉流；</li>
+<li>板子已安装 FFmpeg、aiortc 和项目依赖；</li>
+<li>板子时间正确，避免录像时间戳混乱。</li>
+</ul>
+<p>先检查网络：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ip</span> addr show wlan0</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ip</span> route</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ping</span> <span class="at">-c</span> 3 192.168.20.1</span></code></pre></div>
+<hr />
+<h2 id="4-首次部署">4. 首次部署</h2>
+<h3 id="41-复制项目">4.1 复制项目</h3>
+<p>在开发机执行：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="at">-r</span> product_service_platform cat@192.168.20.105:/tmp/</span></code></pre></div>
+<p>在板子上执行：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /opt/product_service_platform</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rsync <span class="at">-a</span> /tmp/product_service_platform/ /opt/product_service_platform/</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chown <span class="at">-R</span> psp:psp /opt/product_service_platform</span></code></pre></div>
+<p>不要复制开发机的 <code>.venv/</code>、<code>storage/</code>
+或带真实凭据的 <code>config/camera_feed.json</code>。</p>
+<h3 id="42-python-环境">4.2 Python 环境</h3>
+<p>板子上需要 Python 3.10+，当前部署使用 Python
+3.11。创建虚拟环境并安装依赖：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /opt/product_service_platform</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> psp python3.11 <span class="at">-m</span> venv .venv</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> psp /opt/product_service_platform/.venv/bin/python <span class="at">-m</span> pip install <span class="dt">\</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--prefer-binary</span> <span class="dt">\</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-r</span> requirements.txt</span></code></pre></div>
+<p>检查：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> psp /opt/product_service_platform/.venv/bin/python <span class="at">-c</span> <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;import aiohttp, pydantic, cv2, aiortc; print(&#39;deps ok&#39;)&quot;</span></span></code></pre></div>
+<p>如果 Python 3.11 尚未安装，按详细部署手册第 6 节操作。</p>
+<h3 id="43-主配置">4.3 主配置</h3>
+<p>编辑：</p>
+<pre class="text"><code>/opt/product_service_platform/config/app_config.json</code></pre>
+<p>至少确认：</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;host&quot;</span><span class="fu">:</span> <span class="st">&quot;0.0.0.0&quot;</span><span class="fu">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;port&quot;</span><span class="fu">:</span> <span class="dv">18080</span><span class="fu">,</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;open_browser&quot;</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;rtsp&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;transport&quot;</span><span class="fu">:</span> <span class="st">&quot;tcp&quot;</span><span class="fu">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;default_rtsp_url&quot;</span><span class="fu">:</span> <span class="st">&quot;rtsp://127.0.0.1:8554/cam&quot;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;network&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;webrtc_interface&quot;</span><span class="fu">:</span> <span class="st">&quot;wlan0&quot;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>webrtc_interface</code> 必须填实际联网网卡，当前是
+<code>wlan0</code>。</p>
+<h3 id="44-安装-mediamtx">4.4 安装 MediaMTX</h3>
+<p>MediaMTX 放在：</p>
+<pre class="text"><code>/opt/mediamtx/mediamtx
+/opt/mediamtx/mediamtx.yml</code></pre>
+<p>默认只监听 <code>127.0.0.1:8554</code>。摄像头 <code>push</code>
+模式会通过生成配置改为 <code>0.0.0.0:8554</code>，并启用发布认证。</p>
+<h3 id="45-安装-systemd-服务">4.5 安装 systemd 服务</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /opt/product_service_platform</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp scripts/embedded/product-service.service /etc/systemd/system/</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp scripts/embedded/mediamtx.service /etc/systemd/system/</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp scripts/embedded/image-slideshow.service /etc/systemd/system/</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp scripts/embedded/avahi-product-service.service <span class="dt">\</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  /etc/avahi/services/product-service.service</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl daemon-reload</span></code></pre></div>
+<p>可选服务：<code>psp-firewall.service</code> 仅在内核支持 nftables
+时安装。LubanCat 当前可能不支持，按详细手册处理。</p>
+<hr />
+<h2 id="5-接入摄像头">5. 接入摄像头</h2>
+<h3 id="51-选择模式">5.1 选择模式</h3>
+<table>
+<thead>
+<tr>
+<th>摄像头能力</th>
+<th>使用模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>支持主动 RTSP 推流</td>
+<td><code>push</code></td>
+</tr>
+<tr>
+<td>只提供 RTSP 拉流地址</td>
+<td><code>pull</code></td>
+</tr>
+</tbody>
+</table>
+<p>同一时间只能有一个发布源占用
+<code>/cam</code>。使用摄像头时必须停止图片轮播：</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl disable <span class="at">--now</span> image-slideshow</span></code></pre></div>
+<h3 id="52-创建配置">5.2 创建配置</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /opt/product_service_platform</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> psp cp config/camera_feed.example.json config/camera_feed.json</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> psp nano config/camera_feed.json</span></code></pre></div>
+<p><code>config/camera_feed.json</code> 含摄像头凭据，不要提交到
+Git。</p>
+<h3 id="53-push-模式">5.3 push 模式</h3>
+<p>配置示例：</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;push&quot;</span><span class="fu">,</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;push&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;username&quot;</span><span class="fu">:</span> <span class="st">&quot;camera&quot;</span><span class="fu">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;password&quot;</span><span class="fu">:</span> <span class="st">&quot;换成强密码&quot;</span><span class="fu">,</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;allow_ips&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;192.168.20.50&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;allow_anonymous&quot;</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>摄像头推流地址：</p>
+<pre class="text"><code>rtsp://camera:换成强密码@192.168.20.105:8554/cam</code></pre>
+<p><code>allow_ips</code> 填摄像头 IP。摄像头不支持认证时，可设置：</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;allow_anonymous&quot;</span><span class="er">:</span> <span class="kw">true</span></span></code></pre></div>
+<p>但必须同时配置 <code>allow_ips</code>，否则生成器会拒绝。</p>
+<h3 id="54-pull-模式">5.4 pull 模式</h3>
+<p>配置示例：</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mode&quot;</span><span class="fu">:</span> <span class="st">&quot;pull&quot;</span><span class="fu">,</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;pull&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;rtsp://192.168.20.50:554/stream1&quot;</span><span class="fu">,</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;username&quot;</span><span class="fu">:</span> <span class="st">&quot;admin&quot;</span><span class="fu">,</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;password&quot;</span><span class="fu">:</span> <span class="st">&quot;摄像头密码&quot;</span><span class="fu">,</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;transport&quot;</span><span class="fu">:</span> <span class="st">&quot;tcp&quot;</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>如果摄像头地址本身已包含凭据，可把 <code>username</code> 和
+<code>password</code> 留空。</p>
+<h3 id="55-生成-mediamtx-配置">5.5 生成 MediaMTX 配置</h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /opt/product_service_platform</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> /opt/product_service_platform/.venv/bin/python <span class="dt">\</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-m</span> product_service.camera_feed <span class="dt">\</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span> /opt/product_service_platform/config/camera_feed.json <span class="dt">\</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output</span> /opt/mediamtx/mediamtx.yml</span></code></pre></div>
+<p>检查配置：</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/mediamtx/mediamtx</span> <span class="at">--validate-conf</span> /opt/mediamtx/mediamtx.yml</span></code></pre></div>
+<p>生成器会保留一个 <code>mediamtx.yml.bak</code>。</p>
+<h3 id="56-重启并检查">5.6 重启并检查</h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl restart mediamtx product-service</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ffprobe</span> <span class="at">-rtsp_transport</span> tcp <span class="dt">\</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-select_streams</span> v:0 <span class="dt">\</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-show_entries</span> stream=codec_name,width,height,avg_frame_rate <span class="dt">\</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-of</span> default=noprint_wrappers=1 <span class="dt">\</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  rtsp://127.0.0.1:8554/cam</span></code></pre></div>
+<p>输出包含 <code>codec_name=h264</code> 才说明 <code>/cam</code>
+有视频。</p>
+<hr />
+<h2 id="6-启动停止和检查">6. 启动、停止和检查</h2>
+<h3 id="图片轮播测试方案">图片轮播测试方案</h3>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start mediamtx</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start image-slideshow</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start product-service</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start avahi-daemon</span></code></pre></div>
+<h3 id="摄像头方案">摄像头方案</h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start mediamtx</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start product-service</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start avahi-daemon</span></code></pre></div>
+<h3 id="状态检查">状态检查</h3>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> is-active mediamtx image-slideshow product-service avahi-daemon</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsS</span> http://127.0.0.1:18080/api/health</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ss</span> <span class="at">-lntup</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&#39;18080|8554&#39;</span></span></code></pre></div>
+<p>停止：</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl stop product-service mediamtx</span></code></pre></div>
+<hr />
+<h2 id="7-浏览器使用">7. 浏览器使用</h2>
+<p>打开：</p>
+<pre class="text"><code>http://192.168.20.105:18080</code></pre>
+<p>页面操作：</p>
+<ol type="1">
+<li>等待 WebRTC 画面出现；</li>
+<li>点击“截屏”生成 JPG，浏览器自动下载；</li>
+<li>点击“开始录屏”开始连续录制；</li>
+<li>点击“停止录屏”结束，浏览器自动下载单个 MP4；</li>
+<li>设备端保留副本在：</li>
+</ol>
+<pre class="text"><code>/opt/product_service_platform/storage/media</code></pre>
+<p>更新前端后按 <code>Ctrl+F5</code> 强制刷新。</p>
+<hr />
+<h2 id="8-更新系统">8. 更新系统</h2>
+<h3 id="在线更新">在线更新</h3>
+<p>Windows 更新服务运行在 <code>8000</code> 端口时：</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">--noproxy</span> <span class="st">&#39;*&#39;</span> <span class="at">-fL</span> <span class="at">-O</span> http://192.168.20.60:8000/psp-board-update.sh</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash psp-board-update.sh http://192.168.20.60:8000</span></code></pre></div>
+<p>脚本会：</p>
+<ul>
+<li>下载 <code>psp-runtime-update.tar.gz</code>；</li>
+<li>校验 SHA256；</li>
+<li>备份 <code>product_service/</code> 和 <code>web/</code>；</li>
+<li>更新并重启；</li>
+<li>健康检查失败时自动回滚；</li>
+<li>健康检查成功后清理旧账户/运行时设置残留。</li>
+</ul>
+<h3 id="离线更新">离线更新</h3>
+<p>把 <code>psp-runtime-update.tar.gz</code>
+和校验文件拷到板子，手动更新：</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl stop product-service</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> tar <span class="at">-xzf</span> /tmp/psp-runtime-update.tar.gz <span class="at">-C</span> /opt/product_service_platform</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chown <span class="at">-R</span> psp:psp /opt/product_service_platform/product_service <span class="dt">\</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  /opt/product_service_platform/web</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start product-service</span></code></pre></div>
+<p>更新包不会覆盖：</p>
+<pre class="text"><code>config/app_config.json
+config/camera_feed.json
+storage/</code></pre>
+<hr />
+<h2 id="9-常见故障">9. 常见故障</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>页面打不开</td>
+<td><code>systemctl status product-service</code>；`ss -lntp</td>
+</tr>
+<tr>
+<td>页面能开但没有画面</td>
+<td><code>ffprobe rtsp://127.0.0.1:8554/cam</code>；摄像头是否在推流</td>
+</tr>
+<tr>
+<td><code>/cam</code> 返回 404</td>
+<td>没有发布源，或 push/pull 配置未生效</td>
+</tr>
+<tr>
+<td>push 返回 401</td>
+<td>摄像头发布的用户名/密码错误，或 IP 不在 <code>allow_ips</code></td>
+</tr>
+<tr>
+<td>pull 拉不到流</td>
+<td>摄像头 RTSP 地址、账号、网络是否可达</td>
+</tr>
+<tr>
+<td>WebRTC 黑屏但 ffprobe 正常</td>
+<td>编码不是 H.264，或 <code>webrtc_interface</code> 配错</td>
+</tr>
+<tr>
+<td>截屏失败</td>
+<td>源没有出帧，或摄像头断流</td>
+</tr>
+<tr>
+<td>录屏没有文件</td>
+<td><code>ffmpeg</code> 是否安装，磁盘是否已满</td>
+</tr>
+<tr>
+<td>更新后页面仍旧</td>
+<td>按 <code>Ctrl+F5</code>，或检查服务是否启动</td>
+</tr>
+<tr>
+<td>图片轮播和摄像头冲突</td>
+<td>停用 <code>image-slideshow</code>，<code>/cam</code>
+只能有一个发布源</td>
+</tr>
+</tbody>
+</table>
+<p>日志：</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> product-service <span class="at">-f</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> mediamtx <span class="at">-f</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> image-slideshow <span class="at">-f</span></span></code></pre></div>
+<hr />
+<h2 id="10-安全与维护">10. 安全与维护</h2>
+<ul>
+<li>应用没有登录和权限控制，只应部署在可信局域网；</li>
+<li>不要把 <code>18080</code> 或 <code>push</code> 模式的
+<code>8554</code> 直接暴露到公网；</li>
+<li><code>push</code> 模式必须使用发布密码和摄像头 IP 限制；</li>
+<li>摄像头凭据只保存在 <code>config/camera_feed.json</code>；</li>
+<li>定期备份 <code>config/</code>，按需备份
+<code>storage/media</code>；</li>
+<li>不要执行 <code>sudo apt full-upgrade -y</code>；</li>
+<li>更换摄像头或网络后，重新检查 <code>/cam</code>。</li>
+</ul>
+<hr />
+<h2 id="11-文件位置">11. 文件位置</h2>
+<pre class="text"><code>/opt/product_service_platform/
+├─ product_service/        后端
+├─ web/                    前端
+├─ config/app_config.json  主配置
+├─ config/camera_feed.json 摄像头接入配置（不提交）
+├─ storage/media/          截屏和录像
+├─ storage/service.db      文件/录制记录
+├─ storage/logs/           应用日志
+└─ storage/rtsp_sources.json RTSP 地址覆盖</code></pre>
+<p>相关文档：</p>
+<ul>
+<li><a href="DEPLOY_LUBANCAT_DEBIAN11.md">完整部署手册</a></li>
+<li><a href="PROJECT_OVERVIEW.md">项目总览</a></li>
+<li><a href="SLIDESHOW.md">图片轮播推流</a></li>
+<li><a href="VERIFICATION.md">验收记录</a></li>
+</ul>
+</body>
+</html>

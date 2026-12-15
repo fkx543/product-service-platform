@@ -1,0 +1,11 @@
+# 统一换行，避免 Windows/Linux 之间产生无意义 diff
+* text=auto
+
+# 二进制资产
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.mp4 binary
+*.zip binary
+*.exe binary
